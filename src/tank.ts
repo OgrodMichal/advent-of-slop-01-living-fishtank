@@ -176,7 +176,7 @@ export class Tank {
       f.update(dt, b, best);
       if (best !== null) {
         const [nx, ny] = f.nose;
-        if (Math.hypot(best.x - nx, best.y - ny) < 22 * f.scale + 8) {
+        if (Math.hypot(best.x - nx, best.y - ny) < 30 * f.scale + 10 || f.hit(best.x, best.y)) {
           this.treats = this.treats.filter((x) => x !== best);
           f.happy = 5;
           for (let i = 0; i < 4; i++) {

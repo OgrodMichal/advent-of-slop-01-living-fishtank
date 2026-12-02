@@ -44,13 +44,16 @@ const updateCount = (): void => {
   countEl.textContent = n === 0 ? 'The tank is empty' : `${n} dog-fish swimming`;
 };
 
+// Lola the dachshund is the star of the tank: she swims at the front, closest to the glass.
+const LOLA = 'starter-dachshund';
+
 const starters = (): FishData[] =>
   breeds.map((b, i) => ({
     id: `starter-${b.id}`,
-    name: names[(i * 7) % names.length] ?? 'Biscuit',
+    name: b.id === 'dachshund' ? 'Lola' : (names[(i * 7) % names.length] ?? 'Biscuit'),
     breed: b.id,
     img: null,
-    z: (i + 0.5) / breeds.length,
+    z: b.id === 'dachshund' ? 1 : (i + 0.5) / breeds.length * 0.9,
     seed: 1000 + i * 77,
     collar: collars[i % collars.length] ?? '#c62a3a',
     eyes: true,
@@ -106,7 +109,8 @@ app.querySelector('.reset')?.addEventListener('click', () => {
   void populate(list);
 });
 
-const saved = loadFish();
+// Tanks saved before Lola got her name get her too.
+const saved = loadFish()?.map((d) => (d.id === LOLA ? { ...d, name: 'Lola', z: 1 } : d)) ?? null;
 void populate(saved ?? starters());
-if (saved === null) saveFish(starters());
+saveFish(saved ?? starters());
 tank.start();

@@ -81,11 +81,14 @@ export class Fish {
 
   update(dt: number, b: Bounds, food: { x: number; y: number } | null): void {
     const s = this.scale;
+    const wasChasing = this.chasing;
     this.chasing = food !== null;
     if (food !== null) {
-      this.tx = food.x;
-      this.ty = food.y;
-    } else if (Math.hypot(this.tx - this.x, this.ty - this.y) < 30 * s) {
+      // Aim so that the nose, not the middle of the body, lands on the treat.
+      const side = Math.sign(food.x - this.x) || 1;
+      this.tx = food.x - side * this.W * s * 0.42;
+      this.ty = food.y - this.sprite.noseV * this.H * s;
+    } else if (wasChasing || Math.hypot(this.tx - this.x, this.ty - this.y) < 30 * s) {
       this.rest = Math.random() < 0.3 ? 1 + Math.random() * 2.5 : 0;
       this.pickSpot(b);
     }
@@ -100,7 +103,11 @@ export class Fish {
     this.vy += (ay - this.vy) * k;
     this.x += this.vx * dt;
     this.y += this.vy * dt;
-    this.y = clamp(this.y, b.top + this.H * s * 0.5, b.bottom - this.H * s * 0.5);
+    // A fish going for a treat may dive down to the sand; otherwise it keeps clear of it.
+    const floor = food !== null ? Math.max(b.bottom - this.H * s * 0.5, food.y + this.H * s * 0.15) : b.bottom - this.H * s * 0.5;
+    this.y = Math.min(this.y, floor);
+    if (food === null && this.y > b.bottom - this.H * s * 0.5) this.y -= Math.min(this.y - (b.bottom - this.H * s * 0.5), 40 * s * dt);
+    this.y = Math.max(this.y, b.top + this.H * s * 0.5);
     this.x = clamp(this.x, b.left - this.W * s * 0.3, b.right + this.W * s * 0.3);
     if (Math.abs(this.vx) > 4 * s) {
       const want = Math.sign(this.vx);
