@@ -266,10 +266,15 @@ export class Fish {
     this.collar(g);
     this.leg(g, 0.6, true, 0);
     this.leg(g, 0.3, true, 3.1);
+    if (this.data.sex === 'f') {
+      const [bx, by] = this.pt(0.68, this.bot(0.68) - 0.03);
+      this.bowTie(g, bx - this.H * 0.01, by + this.H * 0.02);
+    }
     if (this.breed.tail === 'curl') this.tail(g);
+    // The near ear goes before the face, so a forward-flopping ear never hides the eye.
+    this.ear(g, true);
     if (this.data.eyes) this.eye(g);
     this.noseAndMouth(g);
-    this.ear(g, true);
     g.restore();
   }
 
@@ -503,6 +508,11 @@ export class Fish {
     g.strokeStyle = 'rgba(255,255,255,0.25)';
     g.lineWidth = H * 0.02;
     g.stroke();
+    if (this.data.sex === 'f') {
+      // Girls wear a bow tie at the throat instead of a tag; it is drawn over the front legs, in draw().
+      g.restore();
+      return;
+    }
     const sw = Math.sin(this.swim * 1.3) * 0.35;
     const tx = x2 + Math.sin(sw) * H * 0.1, ty = y2 + Math.cos(sw) * H * 0.1;
     const grad = g.createRadialGradient(tx - H * 0.02, ty - H * 0.02, 0, tx, ty, H * 0.07);
@@ -516,6 +526,48 @@ export class Fish {
     g.restore();
   }
 
+  // A pink polka-dot bow tie, wings along the body, with a little wobble as the fish swims.
+  private bowTie(g: CanvasRenderingContext2D, x: number, y: number): void {
+    const H = this.H, w = H * 0.24, h = H * 0.17;
+    g.save();
+    g.translate(x, y);
+    g.rotate(Math.sin(this.swim * 1.3) * 0.15);
+    g.fillStyle = '#ff4f9a';
+    g.strokeStyle = 'rgba(90, 0, 40, 0.45)';
+    g.lineWidth = Math.max(1, H * 0.012);
+    for (const side of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(side * w * 0.6, -h * 0.75, side * w, -h * 0.55);
+      g.quadraticCurveTo(side * w * 1.1, 0, side * w, h * 0.55);
+      g.quadraticCurveTo(side * w * 0.6, h * 0.75, 0, 0);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.85)';
+      for (const [dx, dy] of [[0.45, -0.2], [0.75, 0.25], [0.7, -0.35]] as const) {
+        g.beginPath();
+        g.arc(side * w * dx, h * dy, H * 0.02, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillStyle = '#ff4f9a';
+    }
+    g.fillStyle = '#d93178';
+    g.beginPath();
+    g.roundRect(-H * 0.045, -h * 0.34, H * 0.09, h * 0.68, H * 0.02);
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+
+  // Dark fur around the eye: the coat itself, or a dark face mask.
+  private get darkCoat(): boolean {
+    const m = /^#([0-9a-f]{6})$/i.exec(this.breed.coat.mask ?? this.breed.coat.base);
+    if (m === null || this.data.img !== null) return false;
+    const n = parseInt(m[1] ?? '0', 16);
+    return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 < 70;
+  }
+
   private eye(g: CanvasRenderingContext2D): void {
     const H = this.H, u = 0.85;
     const t = this.top(u), b = this.bot(u);
@@ -523,6 +575,13 @@ export class Fish {
     const r = H * 0.078;
     g.save();
     g.translate(ex, ey);
+    if (this.darkCoat) {
+      // On black fur a dark eye disappears: a faint light rim brings it back.
+      g.fillStyle = 'rgba(255, 240, 220, 0.35)';
+      g.beginPath();
+      g.arc(0, 0, r * 1.25, 0, Math.PI * 2);
+      g.fill();
+    }
     if (this.blink < 0) g.scale(1, 0.12);
     g.fillStyle = '#120a06';
     g.beginPath();

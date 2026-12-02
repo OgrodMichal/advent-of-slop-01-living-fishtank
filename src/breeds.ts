@@ -228,6 +228,25 @@ export const breeds: Breed[] = [
     tongue: false,
     coat: { base: '#bf5420', belly: '#d77436', back: '#9c3c16', curly: true, fin: 'rgba(190, 90, 40, 0.72)' },
   },
+  {
+    id: 'labjack',
+    name: 'Lab × Jack Russell',
+    blurb: 'A black mix: Labrador manners, Jack Russell batteries.',
+    stretch: 1.1,
+    ear: 'folded',
+    earSize: 1.05,
+    earColor: '#1b1918',
+    earInner: '#1b1918',
+    tail: 'whip',
+    tailColor: '#1f1d1c',
+    grams: 230,
+    leg: 0.24,
+    legColor: '#211f1e',
+    pawColor: '#2c2928',
+    eye: '#7a4a22',
+    tongue: true,
+    coat: { base: '#242120', belly: '#2f2b29', back: '#171514', fin: 'rgba(40, 38, 37, 0.8)' },
+  },
 ];
 
 export const breedById = (id: string): Breed => breeds.find((b) => b.id === id) ?? breeds[0]!;

@@ -527,3 +527,12 @@ dialog.drawer::backdrop {
     padding: 0.45rem 0.65rem;
   }
 }
+
+.sex-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

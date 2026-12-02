@@ -44,6 +44,14 @@ const html = `
     <label class="name-row">Name
       <span><input class="name" maxlength="24" /><button type="button" class="dice">Random</button></span>
     </label>
+    <div class="sex-row">
+      <span>Is it a</span>
+      <div class="seg" role="radiogroup" aria-label="Girl or boy">
+        <button type="button" data-sex="f">Girl</button>
+        <button type="button" data-sex="m">Boy</button>
+        <button type="button" data-sex="" class="on">Not saying</button>
+      </div>
+    </div>
     <canvas class="preview" width="560" height="300" aria-label="Preview of your dog-fish"></canvas>
     <label class="check"><input type="checkbox" class="eyes" checked /> Add puppy eyes</label>
     <p class="error" hidden></p>
@@ -299,12 +307,20 @@ export const createDrawer = (onAdd: (r: DrawerResult) => void): { open: () => vo
     drawn = crop(pad, 320, 220, true);
     previewSprite = analyse(drawn ?? paintBody(breedById(breed), seed));
     previewFish = new Fish(
-      { id: 'preview', name: '', breed, img: null, z: 1, seed, collar: collars[seed % collars.length] ?? '#c62a3a', eyes: eyes.checked },
+      { id: 'preview', name: '', breed, img: null, z: 1, seed, collar: collars[seed % collars.length] ?? '#c62a3a', eyes: eyes.checked, sex },
       previewSprite,
     );
     previewFish.vx = 40;
   };
   eyes.addEventListener('change', refresh);
+  let sex: 'm' | 'f' | undefined;
+  const sexButtons = dialog.querySelectorAll<HTMLButtonElement>('[data-sex]');
+  const setSex = (v: string): void => {
+    sex = v === 'm' || v === 'f' ? v : undefined;
+    for (const b of sexButtons) b.classList.toggle('on', b.dataset.sex === v);
+    refresh();
+  };
+  for (const b of sexButtons) b.addEventListener('click', () => setSex(b.dataset.sex ?? ''));
   let raf = 0;
   let last = 0;
   const animate = (now: number): void => {
@@ -347,6 +363,7 @@ export const createDrawer = (onAdd: (r: DrawerResult) => void): { open: () => vo
       seed,
       collar: collars[Math.floor(Math.random() * collars.length)] ?? '#c62a3a',
       eyes: eyes.checked,
+      ...(sex === undefined ? {} : { sex }),
     };
     onAdd({ data, sprite });
     dialog.close();
@@ -357,6 +374,8 @@ export const createDrawer = (onAdd: (r: DrawerResult) => void): { open: () => vo
       pg.clearRect(0, 0, PAD_W, PAD_H);
       undo.length = 0;
       nameInput.value = randomName();
+      sex = undefined;
+      for (const b of sexButtons) b.classList.toggle('on', b.dataset.sex === '');
       setBreed(breeds[Math.floor(Math.random() * breeds.length)]?.id ?? 'dachshund');
       dialog.showModal();
       last = 0;

@@ -130,10 +130,11 @@ tank.onDeflate = (_f, done) => {
 const residents: FishData[] = [
   { id: LOLA, name: 'Lola', breed: 'dachshund', sex: 'f', z: 1, seed: 1000, collar: '#c62a3a' },
   { id: 'resident-kiba', name: 'Kiba', breed: 'akita', sex: 'm', z: 0.85, seed: 2101, collar: '#2f6fd6' },
-  { id: 'resident-koda', name: 'Koda', breed: 'akita', sex: 'f', z: 0.62, seed: 2202, collar: '#e0558f' },
+  { id: 'resident-koda', name: 'Koda', breed: 'akita', sex: 'f', z: 0.62, seed: 2202, collar: '#8a3fc2' },
   { id: 'resident-bajgiel', name: 'Bajgiel', breed: 'beagle', z: 0.74, seed: 2303, collar: '#e8a21c' },
   { id: 'resident-bobi', name: 'Bobi', breed: 'jackrussell', z: 0.93, seed: 2404, collar: '#2e9a52' },
   { id: 'resident-tobi', name: 'Tobi', breed: 'cocker', z: 0.5, seed: 2505, collar: '#1f9fa8' },
+  { id: 'resident-carbon', name: 'Carbon', breed: 'labjack', z: 0.7, seed: 2606, collar: '#e8a21c' },
 ].map((d) => ({ img: null, eyes: true, size: 1, ...d }) as FishData);
 const residentIds = new Set(residents.map((d) => d.id));
 tank.residents = residentIds;
