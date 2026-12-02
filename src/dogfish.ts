@@ -1,5 +1,6 @@
 // One dog-fish: how it swims and how it is drawn, its body bending as it swims, with the dog parts on top.
 import { breedById, type Breed } from './breeds';
+import { rng } from './body';
 import { sample, type Sprite } from './sprite';
 
 export interface FishData {
@@ -71,13 +72,23 @@ export class Fish {
     return Math.pow(1.05, this.data.bones ?? 0);
   }
 
-  get depthScale(): number {
-    return (0.5 + 0.6 * this.data.z) * Math.min(3, this.growth);
+  // Weight before any treats: the breed's, give or take 15%, fixed for each fish.
+  get baseGrams(): number {
+    return this.breed.grams * (0.85 + 0.3 * rng(this.data.seed + 101)());
   }
 
   // Weight in grams: grows with volume, so the cube of the size.
   get grams(): number {
-    return this.breed.grams * Math.pow(this.growth, 3);
+    return this.baseGrams * Math.pow(this.growth, 3);
+  }
+
+  // How big the fish is drawn, before fitting to the screen. It follows from the weight alone, so a heavier fish
+  // is always a bigger fish: its area on screen goes with weight to the power 2/3, as for a real body. Depth only adds haze, not size.
+  // Growth on screen stops at 3 times, so the fish still fits in the tank.
+  get bodyScale(): number {
+    // Divided by the drawing's footprint, so a long dachshund or a tall drawing doesn't look heavier than it is.
+    const footprint = Math.sqrt((this.W * this.H) / (150 * 80));
+    return (0.9 * Math.cbrt(this.baseGrams / 180) * Math.min(3, this.growth)) / footprint;
   }
 
   // The tip of the nose, in tank coordinates.

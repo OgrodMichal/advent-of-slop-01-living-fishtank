@@ -75,7 +75,7 @@ export class Tank {
     this.backdrop = this.paintBackdrop();
     this.makePlants();
     for (const f of this.fish) {
-      f.scale = f.depthScale * this.sizeFactor;
+      f.scale = f.bodyScale * this.sizeFactor;
       const b = this.bounds;
       f.pickSpot(b);
       if (f.x < b.left || f.x > b.right || f.y < b.top || f.y > b.bottom) {
@@ -87,7 +87,7 @@ export class Tank {
   }
 
   add(f: Fish, splash = false): void {
-    f.scale = f.depthScale * this.sizeFactor;
+    f.scale = f.bodyScale * this.sizeFactor;
     const b = this.bounds;
     if (splash) {
       f.x = this.w * (0.2 + Math.random() * 0.6);
@@ -166,7 +166,7 @@ export class Tank {
     this.treats = this.treats.filter((tr) => tr.landed < 25);
 
     for (const f of this.fish) {
-      f.scale = f.depthScale * this.sizeFactor;
+      f.scale = f.bodyScale * this.sizeFactor;
       let best: Treat | null = null, bestD = Infinity;
       for (const tr of this.treats) {
         const d = Math.hypot(tr.x - f.x, tr.y - f.y);
