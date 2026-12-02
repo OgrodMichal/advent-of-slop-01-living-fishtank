@@ -24,6 +24,7 @@ export interface Breed {
   tail: TailKind;
   tailColor: string;
   tailTip?: string;
+  grams: number; // weight before any treats
   leg: number; // leg length, as a share of the body height
   legColor: string;
   pawColor: string;
@@ -44,6 +45,7 @@ export const breeds: Breed[] = [
     earInner: '#7a3d1a',
     tail: 'whip',
     tailColor: '#7a3f18',
+    grams: 140,
     leg: 0.17,
     legColor: '#6b3412',
     pawColor: '#8a4a20',
@@ -62,6 +64,7 @@ export const breeds: Breed[] = [
     earInner: '#f6c9a8',
     tail: 'stub',
     tailColor: '#f6eee2',
+    grams: 160,
     leg: 0.14,
     legColor: '#f5ede2',
     pawColor: '#ffffff',
@@ -81,6 +84,7 @@ export const breeds: Breed[] = [
     tail: 'curl',
     tailColor: '#d8995c',
     tailTip: '#f6ead9',
+    grams: 220,
     leg: 0.26,
     legColor: '#f2e6d6',
     pawColor: '#fbf4ea',
@@ -100,6 +104,7 @@ export const breeds: Breed[] = [
     tail: 'whip',
     tailColor: '#2a2220',
     tailTip: '#ffffff',
+    grams: 170,
     leg: 0.22,
     legColor: '#fbf6ee',
     pawColor: '#ffffff',
@@ -118,6 +123,7 @@ export const breeds: Breed[] = [
     earInner: '#2a2522',
     tail: 'whip',
     tailColor: '#f4f2ec',
+    grams: 200,
     leg: 0.26,
     legColor: '#f6f5f0',
     pawColor: '#ffffff',
@@ -137,6 +143,7 @@ export const breeds: Breed[] = [
     tail: 'plume',
     tailColor: '#7a838c',
     tailTip: '#f4f6f8',
+    grams: 210,
     leg: 0.26,
     legColor: '#eef1f4',
     pawColor: '#ffffff',
@@ -155,6 +162,7 @@ export const breeds: Breed[] = [
     earInner: '#2b2522',
     tail: 'curl',
     tailColor: '#d8b98a',
+    grams: 130,
     leg: 0.14,
     legColor: '#d8bb8c',
     pawColor: '#c9a87a',
@@ -173,6 +181,7 @@ export const breeds: Breed[] = [
     earInner: '#f3cfa6',
     tail: 'pom',
     tailColor: '#e7b685',
+    grams: 150,
     leg: 0.3,
     legColor: '#ecc89c',
     pawColor: '#f3d6b2',

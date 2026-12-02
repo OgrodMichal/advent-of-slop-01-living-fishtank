@@ -397,3 +397,133 @@ dialog.drawer::backdrop {
 [hidden] {
   display: none !important;
 }
+
+/* ---- weight leaderboard ---- */
+
+.board {
+  position: fixed;
+  top: 2.6rem;
+  right: 1rem;
+  width: 15.5rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 9rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.7rem 0.5rem;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+
+.board-toggle {
+  border: none;
+  background: none;
+  padding: 0 0 0.35rem;
+  justify-content: space-between;
+  width: 100%;
+  font: 700 1rem/1.2 Georgia, serif;
+  border-radius: 6px;
+}
+
+.board-toggle::after {
+  content: '▾';
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.board-toggle:hover {
+  background: none;
+}
+
+.board.closed {
+  width: auto;
+  padding-bottom: 0.25rem;
+}
+
+.board.closed .board-toggle {
+  padding-bottom: 0;
+  gap: 0.5rem;
+}
+
+.board.closed .board-toggle::after {
+  content: '▸';
+}
+
+.board.closed .board-list,
+.board.closed .board-note {
+  display: none;
+}
+
+.board-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.board-list li {
+  counter-increment: rank;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.board-list li::before {
+  content: counter(rank);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.board-list li:first-child::before {
+  content: '🏆';
+}
+
+.board-list li.star .who {
+  color: var(--accent);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.kg {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.board-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+@media (max-width: 520px) {
+  .bar {
+    gap: 0.3rem;
+    padding: 0.35rem;
+  }
+  .bar button {
+    font-size: 0.8rem;
+    padding: 0.45rem 0.65rem;
+  }
+}

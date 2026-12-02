@@ -11,6 +11,7 @@ export interface FishData {
   seed: number;
   collar: string;
   eyes: boolean;
+  bones?: number; // treats eaten, each one makes the fish 5% bigger
 }
 
 export interface Bounds {
@@ -64,8 +65,19 @@ export class Fish {
     this.W = sw * k * this.breed.stretch;
   }
 
+  // Each bone eaten makes the fish 5% bigger. On screen it stops growing at 3 times its size, so it still fits
+  // in the tank; its weight keeps going up.
+  get growth(): number {
+    return Math.pow(1.05, this.data.bones ?? 0);
+  }
+
   get depthScale(): number {
-    return 0.5 + 0.6 * this.data.z;
+    return (0.5 + 0.6 * this.data.z) * Math.min(3, this.growth);
+  }
+
+  // Weight in grams: grows with volume, so the cube of the size.
+  get grams(): number {
+    return this.breed.grams * Math.pow(this.growth, 3);
   }
 
   // The tip of the nose, in tank coordinates.
@@ -74,10 +86,15 @@ export class Fish {
     return [this.x + Math.sign(this.flip || 1) * this.W * 0.5 * s, this.y + this.sprite.noseV * this.H * s];
   }
 
-  pickSpot(b: Bounds): void {
+  // A random place to swim to. With far set, one at least a third of the tank away, to leave a crowd.
+  pickSpot(b: Bounds, far = false): void {
     const mx = this.W * this.scale * 0.6, my = this.H * this.scale * 0.8;
-    this.tx = b.left + mx + Math.random() * Math.max(1, b.right - b.left - 2 * mx);
-    this.ty = b.top + my + Math.random() * Math.max(1, b.bottom - b.top - 2 * my);
+    const span = Math.max(1, b.right - b.left - 2 * mx);
+    for (let i = 0; i < 8; i++) {
+      this.tx = b.left + mx + Math.random() * span;
+      this.ty = b.top + my + Math.random() * Math.max(1, b.bottom - b.top - 2 * my);
+      if (!far || Math.abs(this.tx - this.x) > span / 3) break;
+    }
   }
 
   update(dt: number, b: Bounds, food: { x: number; y: number } | null): void {
@@ -92,8 +109,9 @@ export class Fish {
       this.chaseTime += dt;
     } else if (wasChasing || Math.hypot(this.tx - this.x, this.ty - this.y) < 30 * s) {
       this.chaseTime = 0;
-      this.rest = Math.random() < 0.3 ? 1 + Math.random() * 2.5 : 0;
-      this.pickSpot(b);
+      // After a chase, no resting: everyone swims off in their own direction.
+      this.rest = !wasChasing && Math.random() < 0.3 ? 1 + Math.random() * 2.5 : 0;
+      this.pickSpot(b, wasChasing);
     }
     if (this.rest > 0 && food === null) this.rest -= dt;
     const dx = this.tx - this.x, dy = this.ty - this.y;

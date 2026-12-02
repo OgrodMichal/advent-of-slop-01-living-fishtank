@@ -21,6 +21,7 @@ export class Tank {
   hovered: Fish | null = null;
   star: string | null = null; // the id of the fish whose name is always shown
   onFishClick: (f: Fish) => void = () => {};
+  onEat: (f: Fish) => void = () => {};
   private dpr = 1;
   private backdrop: HTMLCanvasElement | null = null;
   private caustic: HTMLCanvasElement;
@@ -184,6 +185,9 @@ export class Tank {
           f.chaseTime = 0;
           this.treats = this.treats.filter((x) => x !== best);
           f.happy = 5;
+          f.data.bones = (f.data.bones ?? 0) + 1;
+          this.particles.push({ kind: 'text', x: nx, y: ny - 24 * f.scale, vx: 0, vy: -35, life: 0, max: 1.3, text: 'Nom! +5%', size: 13 + 8 * Math.min(1.2, f.scale) });
+          this.onEat(f);
           for (let i = 0; i < 4; i++) {
             this.particles.push({ kind: 'heart', x: nx, y: ny, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 40, life: 0, max: 1.6 + Math.random() * 0.6, text: '', size: (8 + Math.random() * 6) * (0.6 + f.scale * 0.5) });
           }
@@ -195,6 +199,8 @@ export class Tank {
         this.bubbles.push({ x: nx, y: ny, r: 1.5 + Math.random() * 2.5, vy: 40 + Math.random() * 30, ph: Math.random() * 6 });
       }
     }
+
+    this.separate(dt);
 
     // The air stone.
     this.bubbleClock += dt;
@@ -218,6 +224,39 @@ export class Tank {
       p.vx *= 1 - dt;
     }
     this.particles = this.particles.filter((p) => p.life < p.max);
+  }
+
+  // Fish that overlap nudge each other apart, gently while they jostle for a treat, firmly otherwise.
+  // Fish far apart in depth mind each other less, as they only look close.
+  private separate(dt: number): void {
+    const list = this.fish;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      if (a === undefined) continue;
+      for (let j = i + 1; j < list.length; j++) {
+        const c = list[j];
+        if (c === undefined) continue;
+        const rx = (a.W * a.scale + c.W * c.scale) * 0.45, ry = (a.H * a.scale + c.H * c.scale) * 0.55;
+        const dx = c.x - a.x, dy = c.y - a.y;
+        const e = Math.hypot(dx / rx, dy / ry);
+        if (e >= 1) continue;
+        const both = a.chasing && c.chasing ? 0.3 : 1;
+        const depth = 1 - Math.min(0.5, Math.abs(a.data.z - c.data.z));
+        const push = (1 - e) * 260 * this.sizeFactor * both * depth * dt;
+        const len = Math.hypot(dx, dy * 1.5) || 1;
+        const nx = len < 1e-3 ? 1 : dx / len, ny = len < 1e-3 ? 0 : (dy * 1.5) / len;
+        a.x -= nx * push;
+        a.y -= ny * push;
+        c.x += nx * push;
+        c.y += ny * push;
+        if (!a.chasing) a.tx -= nx * push * 4;
+        if (!c.chasing) c.tx += nx * push * 4;
+      }
+    }
+  }
+
+  get anyChasing(): boolean {
+    return this.treats.length > 0 && this.fish.length > 0;
   }
 
   // ---- drawing ----
