@@ -14,7 +14,7 @@ app.innerHTML = `
   <canvas class="tank" aria-label="An aquarium full of dog-fish. Click the water to drop a treat, click a fish to make it bark."></canvas>
   <header class="title">
     <h1>Living fishtank</h1>
-    <p>Every fish is a good boy. Click the water to drop a treat, click a fish to hear it bark.</p>
+    <p>Meet <b>Lola</b> the dachshund and her friends. Click the water to drop a treat, click a fish to hear it bark.</p>
   </header>
   <div class="bar">
     <button type="button" class="primary draw">Draw a dog-fish</button>
@@ -27,6 +27,9 @@ app.innerHTML = `
   </div>`;
 
 const tank = new Tank(app.querySelector<HTMLCanvasElement>('.tank') as HTMLCanvasElement);
+const LOLA = 'starter-dachshund';
+tank.star = LOLA;
+if (location.search.includes('debug')) (window as unknown as { tank: Tank }).tank = tank;
 const countEl = app.querySelector<HTMLElement>('.count') as HTMLElement;
 const card = app.querySelector<HTMLElement>('.card') as HTMLElement;
 
@@ -44,8 +47,7 @@ const updateCount = (): void => {
   countEl.textContent = n === 0 ? 'The tank is empty' : `${n} dog-fish swimming`;
 };
 
-// Lola the dachshund is the star of the tank: she swims at the front, closest to the glass.
-const LOLA = 'starter-dachshund';
+// Lola the dachshund is the star of the tank: she swims at the front, closest to the glass, always in her name tag.
 
 const starters = (): FishData[] =>
   breeds.map((b, i) => ({
@@ -76,6 +78,7 @@ tank.onFishClick = (f) => {
   selected = f;
   (card.querySelector('.card-name') as HTMLElement).textContent = f.data.name;
   (card.querySelector('.card-breed') as HTMLElement).textContent = ` the ${f.breed.name}-fish`;
+  (card.querySelector('.release') as HTMLElement).hidden = f.data.id === LOLA;
   card.hidden = false;
   clearTimeout(cardTimer);
   cardTimer = window.setTimeout(() => (card.hidden = true), 4500);
@@ -92,7 +95,7 @@ card.querySelector('.release')?.addEventListener('click', () => {
 
 const drawer = createDrawer(({ data, sprite }) => {
   if (tank.fish.length >= MAX_FISH) {
-    const oldest = tank.fish.find((f) => f.data.id.startsWith('starter-')) ?? tank.fish[0];
+    const oldest = tank.fish.find((f) => f.data.id.startsWith('starter-') && f.data.id !== LOLA) ?? tank.fish.find((f) => f.data.id !== LOLA);
     if (oldest !== undefined) tank.remove(oldest);
   }
   tank.add(new Fish(data, sprite), true);
@@ -109,8 +112,10 @@ app.querySelector('.reset')?.addEventListener('click', () => {
   void populate(list);
 });
 
-// Tanks saved before Lola got her name get her too.
-const saved = loadFish()?.map((d) => (d.id === LOLA ? { ...d, name: 'Lola', z: 1 } : d)) ?? null;
-void populate(saved ?? starters());
-saveFish(saved ?? starters());
+// Lola is always in the tank, also in tanks saved before she got her name or after she was rehomed.
+const lola = starters().find((d) => d.id === LOLA) as FishData;
+const saved = loadFish();
+const list = saved === null ? starters() : [lola, ...saved.filter((d) => d.id !== LOLA)];
+saveFish(list);
+void populate(list);
 tank.start();

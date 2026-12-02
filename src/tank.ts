@@ -19,6 +19,7 @@ export class Tank {
   sizeFactor = 1;
   fish: Fish[] = [];
   hovered: Fish | null = null;
+  star: string | null = null; // the id of the fish whose name is always shown
   onFishClick: (f: Fish) => void = () => {};
   private dpr = 1;
   private backdrop: HTMLCanvasElement | null = null;
@@ -165,7 +166,7 @@ export class Tank {
 
     for (const f of this.fish) {
       f.scale = f.depthScale * this.sizeFactor;
-      let best: Treat | null = null, bestD = 700 * this.sizeFactor;
+      let best: Treat | null = null, bestD = Infinity;
       for (const tr of this.treats) {
         const d = Math.hypot(tr.x - f.x, tr.y - f.y);
         if (d < bestD) {
@@ -176,7 +177,11 @@ export class Tank {
       f.update(dt, b, best);
       if (best !== null) {
         const [nx, ny] = f.nose;
-        if (Math.hypot(best.x - nx, best.y - ny) < 30 * f.scale + 10 || f.hit(best.x, best.y)) {
+        const close = Math.hypot(best.x - nx, best.y - ny) < 30 * f.scale + 10 || f.hit(best.x, best.y);
+        // A fish that has been circling a treat for a while gets it anyway.
+        const persistent = f.chaseTime > 6 && Math.hypot(best.x - f.x, best.y - f.y) < f.W * f.scale;
+        if (close || persistent) {
+          f.chaseTime = 0;
           this.treats = this.treats.filter((x) => x !== best);
           f.happy = 5;
           for (let i = 0; i < 4; i++) {
@@ -581,18 +586,22 @@ export class Tank {
   }
 
   private label(): void {
+    // The star of the tank always wears her name tag; any other fish shows its name while hovered.
+    for (const f of this.fish) if (f.data.id === this.star && f !== this.hovered) this.tag(f, `★ ${f.data.name}`, true);
     const f = this.hovered;
-    if (f === null) return;
+    if (f !== null) this.tag(f, `${f.data.id === this.star ? '★ ' : ''}${f.data.name} · ${f.breed.name}-fish`, f.data.id === this.star);
+  }
+
+  private tag(f: Fish, text: string, gold: boolean): void {
     const g = this.g;
-    const text = `${f.data.name} · ${f.breed.name}-fish`;
-    g.font = '600 13px system-ui, sans-serif';
+    g.font = `${gold ? 700 : 600} 13px system-ui, sans-serif`;
     const tw = g.measureText(text).width;
     const x = f.x, y = f.y - f.H * f.scale * 0.75 - 18;
-    g.fillStyle = 'rgba(6, 30, 38, 0.78)';
+    g.fillStyle = gold ? 'rgba(242, 179, 61, 0.95)' : 'rgba(6, 30, 38, 0.78)';
     g.beginPath();
     g.roundRect(x - tw / 2 - 10, y - 13, tw + 20, 26, 13);
     g.fill();
-    g.fillStyle = '#f4fbfb';
+    g.fillStyle = gold ? '#2b1a02' : '#f4fbfb';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(text, x, y);

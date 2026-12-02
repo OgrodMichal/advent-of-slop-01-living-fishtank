@@ -393,3 +393,7 @@ dialog.drawer::backdrop {
   margin: 0;
   font-size: 0.875rem;
 }
+
+[hidden] {
+  display: none !important;
+}

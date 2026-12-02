@@ -47,6 +47,7 @@ export class Fish {
   happy = 0;
   barking = 0;
   chasing = false;
+  chaseTime = 0; // seconds spent going after treats without eating
   private swim = Math.random() * 10; // phase of the body wave
   private paddle = Math.random() * 10;
   private wag = Math.random() * 10;
@@ -85,17 +86,20 @@ export class Fish {
     this.chasing = food !== null;
     if (food !== null) {
       // Aim so that the nose, not the middle of the body, lands on the treat.
-      const side = Math.sign(food.x - this.x) || 1;
+      const side = Math.sign(food.x - this.x) || Math.sign(this.flip) || 1;
       this.tx = food.x - side * this.W * s * 0.42;
       this.ty = food.y - this.sprite.noseV * this.H * s;
+      this.chaseTime += dt;
     } else if (wasChasing || Math.hypot(this.tx - this.x, this.ty - this.y) < 30 * s) {
+      this.chaseTime = 0;
       this.rest = Math.random() < 0.3 ? 1 + Math.random() * 2.5 : 0;
       this.pickSpot(b);
     }
     if (this.rest > 0 && food === null) this.rest -= dt;
     const dx = this.tx - this.x, dy = this.ty - this.y;
     const d = Math.hypot(dx, dy) || 1;
-    let speed = (food !== null ? 150 : this.rest > 0 ? 6 : 42 * this.pace) * s;
+    // Slow down on arrival at a treat, so the fish doesn't overshoot it.
+    let speed = (food !== null ? 150 * clamp(d / (90 * s), 0.3, 1) : this.rest > 0 ? 6 : 42 * this.pace) * s;
     if (this.barking > 0) speed *= 2.2;
     const ax = (dx / d) * speed, ay = (dy / d) * speed * 0.7;
     const k = Math.min(1, dt * (food !== null ? 2.4 : 1.1));
@@ -109,8 +113,10 @@ export class Fish {
     if (food === null && this.y > b.bottom - this.H * s * 0.5) this.y -= Math.min(this.y - (b.bottom - this.H * s * 0.5), 40 * s * dt);
     this.y = Math.max(this.y, b.top + this.H * s * 0.5);
     this.x = clamp(this.x, b.left - this.W * s * 0.3, b.right + this.W * s * 0.3);
-    if (Math.abs(this.vx) > 4 * s) {
-      const want = Math.sign(this.vx);
+    // Close to a treat, turn to face it; otherwise face the way it swims.
+    const facing = food !== null && Math.abs(food.x - this.x) < this.W * s * 1.5 ? Math.sign(food.x - this.x) : Math.abs(this.vx) > 4 * s ? Math.sign(this.vx) : 0;
+    if (facing !== 0) {
+      const want = facing;
       this.flip += (want - this.flip) * Math.min(1, dt * 5);
     }
     this.advance(dt);
