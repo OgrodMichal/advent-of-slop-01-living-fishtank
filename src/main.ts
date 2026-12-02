@@ -1,4 +1,112 @@
-// The page starts here. This line only shows that it is published.
+import './style.css';
+import { paintBody } from './body';
+import { breedById, breeds, names } from './breeds';
+import { collars, Fish, type FishData } from './dogfish';
+import { createDrawer } from './drawer';
+import { analyse, loadSprite, type Sprite } from './sprite';
+import { loadFish, MAX_FISH, saveFish } from './store';
+import { Tank } from './tank';
+
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
-app.textContent = 'Nothing here yet.';
+
+app.innerHTML = `
+  <canvas class="tank" aria-label="An aquarium full of dog-fish. Click the water to drop a treat, click a fish to make it bark."></canvas>
+  <header class="title">
+    <h1>Living fishtank</h1>
+    <p>Every fish is a good boy. Click the water to drop a treat, click a fish to hear it bark.</p>
+  </header>
+  <div class="bar">
+    <button type="button" class="primary draw">Draw a dog-fish</button>
+    <span class="count"></span>
+    <button type="button" class="ghost reset">Reset tank</button>
+  </div>
+  <div class="card" hidden>
+    <div><b class="card-name"></b><span class="card-breed"></span></div>
+    <button type="button" class="ghost release">Rehome</button>
+  </div>`;
+
+const tank = new Tank(app.querySelector<HTMLCanvasElement>('.tank') as HTMLCanvasElement);
+const countEl = app.querySelector<HTMLElement>('.count') as HTMLElement;
+const card = app.querySelector<HTMLElement>('.card') as HTMLElement;
+
+const spriteFor = async (d: FishData): Promise<Sprite> =>
+  d.img !== null ? loadSprite(d.img) : analyse(paintBody(breedById(d.breed), d.seed));
+
+const persist = (): void => {
+  if (!saveFish(tank.fish.map((f) => f.data))) {
+    countEl.title = 'This browser could not save the tank, so it will be fresh next time.';
+  }
+};
+
+const updateCount = (): void => {
+  const n = tank.fish.length;
+  countEl.textContent = n === 0 ? 'The tank is empty' : `${n} dog-fish swimming`;
+};
+
+const starters = (): FishData[] =>
+  breeds.map((b, i) => ({
+    id: `starter-${b.id}`,
+    name: names[(i * 7) % names.length] ?? 'Biscuit',
+    breed: b.id,
+    img: null,
+    z: (i + 0.5) / breeds.length,
+    seed: 1000 + i * 77,
+    collar: collars[i % collars.length] ?? '#c62a3a',
+    eyes: true,
+  }));
+
+const populate = async (list: FishData[]): Promise<void> => {
+  for (const d of list) {
+    try {
+      tank.add(new Fish(d, await spriteFor(d)));
+    } catch {
+      // A drawing that no longer loads is simply left out.
+    }
+  }
+  updateCount();
+};
+
+let cardTimer = 0;
+let selected: Fish | null = null;
+tank.onFishClick = (f) => {
+  selected = f;
+  (card.querySelector('.card-name') as HTMLElement).textContent = f.data.name;
+  (card.querySelector('.card-breed') as HTMLElement).textContent = ` the ${f.breed.name}-fish`;
+  card.hidden = false;
+  clearTimeout(cardTimer);
+  cardTimer = window.setTimeout(() => (card.hidden = true), 4500);
+};
+card.querySelector('.release')?.addEventListener('click', () => {
+  if (selected !== null) {
+    tank.remove(selected);
+    selected = null;
+    persist();
+    updateCount();
+  }
+  card.hidden = true;
+});
+
+const drawer = createDrawer(({ data, sprite }) => {
+  if (tank.fish.length >= MAX_FISH) {
+    const oldest = tank.fish.find((f) => f.data.id.startsWith('starter-')) ?? tank.fish[0];
+    if (oldest !== undefined) tank.remove(oldest);
+  }
+  tank.add(new Fish(data, sprite), true);
+  persist();
+  updateCount();
+});
+
+app.querySelector('.draw')?.addEventListener('click', () => drawer.open());
+app.querySelector('.reset')?.addEventListener('click', () => {
+  if (!confirm('Send every dog-fish home and start again with the original eight?')) return;
+  for (const f of [...tank.fish]) tank.remove(f);
+  const list = starters();
+  saveFish(list);
+  void populate(list);
+});
+
+const saved = loadFish();
+void populate(saved ?? starters());
+if (saved === null) saveFish(starters());
+tank.start();

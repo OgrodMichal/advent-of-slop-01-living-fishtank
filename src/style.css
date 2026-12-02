@@ -1,0 +1,395 @@
+:root {
+  --ink: #f2fbfb;
+  --muted: #b9d6da;
+  --panel: rgba(6, 30, 38, 0.72);
+  --panel-solid: #0c2a33;
+  --line: rgba(190, 235, 240, 0.18);
+  --accent: #f2b33d;
+  --accent-ink: #2b1a02;
+  --sheet: #f6f2ea;
+  --sheet-ink: #1f2a2d;
+  --sheet-line: #d9d2c4;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #06202a;
+  color: var(--ink);
+  font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+button,
+.button {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+button:hover,
+.button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+button:focus-visible,
+.button:focus-within,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: 0 6px 20px rgba(242, 179, 61, 0.3);
+}
+
+button.primary:hover {
+  background: #ffc657;
+}
+
+button.ghost {
+  background: transparent;
+}
+
+.tank {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.title {
+  position: fixed;
+  top: 0.9rem;
+  left: 1rem;
+  max-width: min(26rem, calc(100vw - 2rem));
+  pointer-events: none;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.title h1 {
+  margin: 0;
+  font: 700 clamp(1.3rem, 3vw, 2rem) / 1.1 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.01em;
+}
+
+.title p {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem;
+  padding-left: 0.45rem;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  max-width: calc(100vw - 2rem);
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.card {
+  position: fixed;
+  left: 50%;
+  bottom: 5rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  max-width: calc(100vw - 2rem);
+}
+
+.card[hidden] {
+  display: none;
+}
+
+.card-breed {
+  color: var(--muted);
+}
+
+@media (max-width: 520px) {
+  .count {
+    display: none;
+  }
+  .title p {
+    display: none;
+  }
+  .title {
+    top: 2.4rem;
+  }
+}
+
+/* ---- the drawing dialog ---- */
+
+dialog.drawer {
+  width: min(1060px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  overflow: auto;
+  color-scheme: light;
+}
+
+dialog.drawer::backdrop {
+  background: rgba(2, 16, 22, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.drawer button,
+.drawer .button {
+  color: var(--sheet-ink);
+  background: #fff;
+  border-color: var(--sheet-line);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.875rem;
+}
+
+.drawer button:hover,
+.drawer .button:hover {
+  background: #efe9dd;
+}
+
+.drawer button.on {
+  background: var(--sheet-ink);
+  color: #fff;
+  border-color: var(--sheet-ink);
+}
+
+.drawer button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-size: 1rem;
+  padding: 0.7rem 1.2rem;
+  justify-content: center;
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem 0.25rem;
+}
+
+.drawer-head h2 {
+  margin: 0;
+  font: 700 1.5rem/1.2 Georgia, serif;
+}
+
+.drawer .icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  justify-content: center;
+}
+
+.drawer-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 0.75rem 1.25rem 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .drawer-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pad-wrap {
+  position: relative;
+  aspect-ratio: 640 / 360;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--sheet-line);
+}
+
+.pad-wrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pad {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.tools {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.drawer .swatch {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+}
+
+.drawer .swatch.on {
+  box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--sheet-ink);
+}
+
+.swatches input[type='color'] {
+  width: 2.2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.seg {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: #55605f;
+  margin: 0.75rem 0 0;
+}
+
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.side-col h3 {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #55605f;
+}
+
+.breeds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.35rem;
+}
+
+.breeds button {
+  justify-content: center;
+}
+
+.blurb {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #55605f;
+  min-height: 1.2em;
+}
+
+.name-row {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.name-row span {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.name-row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 400;
+  font-size: 1rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--sheet-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--sheet-ink);
+}
+
+.preview {
+  width: 100%;
+  aspect-ratio: 560 / 300;
+  border-radius: 12px;
+}
+
+.check {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.error {
+  color: #a32222;
+  margin: 0;
+  font-size: 0.875rem;
+}

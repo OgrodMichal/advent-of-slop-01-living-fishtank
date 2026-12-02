@@ -1,0 +1,194 @@
+// The dog breeds a fish can have. Each one decides the ears, tail, paws and, for the ready-made fish, the coat.
+export type EarKind = 'floppy' | 'pointy' | 'corgi' | 'folded' | 'pom';
+export type TailKind = 'whip' | 'curl' | 'stub' | 'plume' | 'pom';
+
+export interface Coat {
+  base: string;
+  belly: string;
+  fin: string;
+  back?: string; // a saddle over the back
+  mask?: string; // the face
+  spots?: string;
+  curly?: boolean;
+}
+
+export interface Breed {
+  id: string;
+  name: string;
+  blurb: string;
+  stretch: number; // how much longer than an ordinary fish
+  ear: EarKind;
+  earSize: number;
+  earColor: string;
+  earInner: string;
+  tail: TailKind;
+  tailColor: string;
+  tailTip?: string;
+  leg: number; // leg length, as a share of the body height
+  legColor: string;
+  pawColor: string;
+  eye: string;
+  tongue: boolean; // pants all the time
+  coat: Coat;
+}
+
+export const breeds: Breed[] = [
+  {
+    id: 'dachshund',
+    name: 'Dachshund',
+    blurb: 'Extra long. Ears like wet socks.',
+    stretch: 1.5,
+    ear: 'floppy',
+    earSize: 1.15,
+    earColor: '#5c2c10',
+    earInner: '#7a3d1a',
+    tail: 'whip',
+    tailColor: '#7a3f18',
+    leg: 0.17,
+    legColor: '#6b3412',
+    pawColor: '#8a4a20',
+    eye: '#2a1408',
+    tongue: false,
+    coat: { base: '#9c5020', belly: '#c47c40', back: '#6a3210', fin: 'rgba(120, 60, 24, 0.75)' },
+  },
+  {
+    id: 'corgi',
+    name: 'Corgi',
+    blurb: 'Huge ears, tiny legs, fluffy loaf.',
+    stretch: 1.1,
+    ear: 'corgi',
+    earSize: 1.2,
+    earColor: '#d47e2c',
+    earInner: '#f6c9a8',
+    tail: 'stub',
+    tailColor: '#f6eee2',
+    leg: 0.14,
+    legColor: '#f5ede2',
+    pawColor: '#ffffff',
+    eye: '#1d1008',
+    tongue: true,
+    coat: { base: '#e2883a', belly: '#fbf4ea', mask: '#fbf4ea', fin: 'rgba(240, 190, 130, 0.7)' },
+  },
+  {
+    id: 'akita',
+    name: 'Akita',
+    blurb: 'Dignified. Tail curled like a cinnamon roll.',
+    stretch: 1.1,
+    ear: 'pointy',
+    earSize: 0.9,
+    earColor: '#c58244',
+    earInner: '#f2d4b4',
+    tail: 'curl',
+    tailColor: '#d8995c',
+    tailTip: '#f6ead9',
+    leg: 0.26,
+    legColor: '#f2e6d6',
+    pawColor: '#fbf4ea',
+    eye: '#1a0e06',
+    tongue: false,
+    coat: { base: '#cf8a4c', belly: '#f6ecdf', mask: '#f6ecdf', fin: 'rgba(230, 180, 130, 0.7)' },
+  },
+  {
+    id: 'beagle',
+    name: 'Beagle',
+    blurb: 'Follows its nose, even underwater.',
+    stretch: 1.15,
+    ear: 'floppy',
+    earSize: 0.9,
+    earColor: '#8f5826',
+    earInner: '#a8692e',
+    tail: 'whip',
+    tailColor: '#2a2220',
+    tailTip: '#ffffff',
+    leg: 0.22,
+    legColor: '#fbf6ee',
+    pawColor: '#ffffff',
+    eye: '#2a1608',
+    tongue: false,
+    coat: { base: '#bb7430', belly: '#fbf6ee', back: '#2a2220', mask: '#fbf6ee', fin: 'rgba(190, 130, 70, 0.7)' },
+  },
+  {
+    id: 'dalmatian',
+    name: 'Dalmatian',
+    blurb: 'One of 101. Spots go all the way to the fins.',
+    stretch: 1.15,
+    ear: 'folded',
+    earSize: 1,
+    earColor: '#f4f2ec',
+    earInner: '#2a2522',
+    tail: 'whip',
+    tailColor: '#f4f2ec',
+    leg: 0.26,
+    legColor: '#f6f5f0',
+    pawColor: '#ffffff',
+    eye: '#2a1a10',
+    tongue: false,
+    coat: { base: '#f6f5f0', belly: '#ffffff', spots: '#1d1d1d', fin: 'rgba(235, 235, 230, 0.7)' },
+  },
+  {
+    id: 'husky',
+    name: 'Husky',
+    blurb: 'Ice-blue eyes. Very loud. Woo-woo.',
+    stretch: 1.15,
+    ear: 'pointy',
+    earSize: 1.05,
+    earColor: '#6a737d',
+    earInner: '#f1dfe0',
+    tail: 'plume',
+    tailColor: '#7a838c',
+    tailTip: '#f4f6f8',
+    leg: 0.26,
+    legColor: '#eef1f4',
+    pawColor: '#ffffff',
+    eye: '#5fc0f5',
+    tongue: true,
+    coat: { base: '#7b8590', belly: '#f4f6f8', back: '#4c535b', mask: '#f4f6f8', fin: 'rgba(170, 180, 190, 0.7)' },
+  },
+  {
+    id: 'pug',
+    name: 'Pug',
+    blurb: 'Round. Snorts bubbles.',
+    stretch: 0.85,
+    ear: 'folded',
+    earSize: 0.7,
+    earColor: '#2b2522',
+    earInner: '#2b2522',
+    tail: 'curl',
+    tailColor: '#d8b98a',
+    leg: 0.14,
+    legColor: '#d8bb8c',
+    pawColor: '#c9a87a',
+    eye: '#140c08',
+    tongue: true,
+    coat: { base: '#d9bd8f', belly: '#ecd9b5', mask: '#2b2522', fin: 'rgba(210, 180, 130, 0.7)' },
+  },
+  {
+    id: 'poodle',
+    name: 'Poodle',
+    blurb: 'Fresh from the groomer. Pom-poms included.',
+    stretch: 1,
+    ear: 'pom',
+    earSize: 1,
+    earColor: '#e7b685',
+    earInner: '#f3cfa6',
+    tail: 'pom',
+    tailColor: '#e7b685',
+    leg: 0.3,
+    legColor: '#ecc89c',
+    pawColor: '#f3d6b2',
+    eye: '#1a0e08',
+    tongue: false,
+    coat: { base: '#efcfa4', belly: '#f8e6cc', curly: true, fin: 'rgba(240, 205, 160, 0.75)' },
+  },
+];
+
+export const breedById = (id: string): Breed => breeds.find((b) => b.id === id) ?? breeds[0]!;
+
+export const names = [
+  'Biscuit', 'Sir Wagsalot', 'Bubbles McBark', 'Captain Kibble', 'Noodle', 'Fishbone', 'Pickles', 'Barkuda',
+  'Goldie Hound', 'Mochi', 'Sushi', 'Waffles', 'Gill Murray', 'Muttfin', 'Snoop Dogfish', 'Paddles',
+  'Baron von Splash', 'Scampi', 'Corgfish', 'Admiral Woof', 'Salmon Chase', 'Kelpie', 'Squeaky', 'Puddle',
+  'Hot Dogfish', 'Furbelly', 'Tuna Turner', 'Chewbarka', 'Finnegan', 'Sir Paddington',
+];
+
+export const randomName = (): string => names[Math.floor(Math.random() * names.length)] ?? 'Biscuit';
