@@ -86,7 +86,7 @@ const renderBoard = (): void => {
       if (f.data.id === LOLA) li.className = 'star';
       const name = document.createElement('span');
       name.className = 'who';
-      name.textContent = `${f.data.id === LOLA ? '★ ' : ''}${f.data.name}`;
+      name.textContent = `${f.data.id === LOLA ? '★ ' : ''}${f.label}`;
       const breed = document.createElement('small');
       breed.textContent = `${f.breed.name} · ${f.data.bones ?? 0} bone${f.data.bones === 1 ? '' : 's'}`;
       name.append(breed);
@@ -126,17 +126,34 @@ tank.onDeflate = (_f, done) => {
 
 // Lola the dachshund is the star of the tank: she swims at the front, closest to the glass, always in her name tag.
 
-const starters = (): FishData[] =>
-  breeds.map((b, i) => ({
-    id: `starter-${b.id}`,
-    name: b.id === 'dachshund' ? 'Lola' : (names[(i * 7) % names.length] ?? 'Biscuit'),
-    breed: b.id,
-    img: null,
-    z: b.id === 'dachshund' ? 1 : (i + 0.5) / breeds.length * 0.9,
-    seed: 1000 + i * 77,
-    collar: collars[i % collars.length] ?? '#c62a3a',
-    eyes: true,
-  }));
+// The named residents: always in the tank, always wearing their name tags, never rehomed.
+const residents: FishData[] = [
+  { id: LOLA, name: 'Lola', breed: 'dachshund', sex: 'f', z: 1, seed: 1000, collar: '#c62a3a' },
+  { id: 'resident-kiba', name: 'Kiba', breed: 'akita', sex: 'm', z: 0.85, seed: 2101, collar: '#2f6fd6' },
+  { id: 'resident-koda', name: 'Koda', breed: 'akita', sex: 'f', z: 0.62, seed: 2202, collar: '#e0558f' },
+  { id: 'resident-bajgiel', name: 'Bajgiel', breed: 'beagle', z: 0.74, seed: 2303, collar: '#e8a21c' },
+  { id: 'resident-bobi', name: 'Bobi', breed: 'jackrussell', z: 0.93, seed: 2404, collar: '#2e9a52' },
+  { id: 'resident-tobi', name: 'Tobi', breed: 'cocker', z: 0.5, seed: 2505, collar: '#1f9fa8' },
+].map((d) => ({ img: null, eyes: true, size: 1, ...d }) as FishData);
+const residentIds = new Set(residents.map((d) => d.id));
+tank.residents = residentIds;
+
+// The residents, plus one ready-made fish of each breed that has no resident yet.
+const starters = (): FishData[] => [
+  ...residents,
+  ...breeds
+    .filter((b) => !residents.some((r) => r.breed === b.id))
+    .map((b, i) => ({
+      id: `starter-${b.id}`,
+      name: names[(i * 7) % names.length] ?? 'Biscuit',
+      breed: b.id,
+      img: null,
+      z: ((i + 0.5) / breeds.length) * 0.9,
+      seed: 1000 + (i + 1) * 77,
+      collar: collars[i % collars.length] ?? '#c62a3a',
+      eyes: true,
+    })),
+];
 
 const populate = async (list: FishData[]): Promise<void> => {
   for (const d of list) {
@@ -153,9 +170,9 @@ let cardTimer = 0;
 let selected: Fish | null = null;
 tank.onFishClick = (f) => {
   selected = f;
-  (card.querySelector('.card-name') as HTMLElement).textContent = f.data.name;
+  (card.querySelector('.card-name') as HTMLElement).textContent = f.label;
   (card.querySelector('.card-breed') as HTMLElement).textContent = ` the ${f.breed.name}-fish`;
-  (card.querySelector('.release') as HTMLElement).hidden = f.data.id === LOLA;
+  (card.querySelector('.release') as HTMLElement).hidden = residentIds.has(f.data.id);
   card.hidden = false;
   clearTimeout(cardTimer);
   cardTimer = window.setTimeout(() => (card.hidden = true), 4500);
@@ -172,7 +189,7 @@ card.querySelector('.release')?.addEventListener('click', () => {
 
 const drawer = createDrawer(({ data, sprite }) => {
   if (tank.fish.length >= MAX_FISH) {
-    const oldest = tank.fish.find((f) => f.data.id.startsWith('starter-') && f.data.id !== LOLA) ?? tank.fish.find((f) => f.data.id !== LOLA);
+    const oldest = tank.fish.find((f) => f.data.id.startsWith('starter-')) ?? tank.fish.find((f) => !residentIds.has(f.data.id));
     if (oldest !== undefined) tank.remove(oldest);
   }
   tank.add(new Fish(data, sprite), true);
@@ -182,17 +199,25 @@ const drawer = createDrawer(({ data, sprite }) => {
 
 app.querySelector('.draw')?.addEventListener('click', () => drawer.open());
 app.querySelector('.reset')?.addEventListener('click', () => {
-  if (!confirm('Send every dog-fish home and start again with the original eight?')) return;
+  if (!confirm('Send every dog-fish home and start again with the original crew?')) return;
   for (const f of [...tank.fish]) tank.remove(f);
   const list = starters();
   saveFish(list);
   void populate(list);
 });
 
-// Lola is always in the tank, also in tanks saved before she got her name or after she was rehomed.
-const lola = starters().find((d) => d.id === LOLA) as FishData;
+// The residents are always in the tank, also in tanks saved before they joined. Their saved bones are kept.
 const saved = loadFish();
-const list = saved === null ? starters() : [lola, ...saved.filter((d) => d.id !== LOLA)];
+const list =
+  saved === null
+    ? starters()
+    : [
+        ...residents.map((r) => {
+          const old = saved.find((d) => d.id === r.id);
+          return old === undefined ? r : { ...r, bones: old.bones };
+        }),
+        ...saved.filter((d) => !residentIds.has(d.id)),
+      ];
 saveFish(list);
 void populate(list);
 tank.start();

@@ -13,6 +13,8 @@ export interface FishData {
   collar: string;
   eyes: boolean;
   bones?: number; // treats eaten, each one makes the fish 5% bigger
+  sex?: 'm' | 'f'; // males run 15% heavier than the breed's typical weight, females 10% lighter
+  size?: number; // fixed weight factor instead of the random one, for the named residents
 }
 
 export interface Bounds {
@@ -98,7 +100,13 @@ export class Fish {
 
   // Weight before any treats: the breed's, give or take 15%, fixed for each fish.
   get baseGrams(): number {
-    return this.breed.grams * (0.85 + 0.3 * rng(this.data.seed + 101)());
+    const sex = this.data.sex === 'm' ? 1.15 : this.data.sex === 'f' ? 0.9 : 1;
+    return this.breed.grams * sex * (this.data.size ?? 0.85 + 0.3 * rng(this.data.seed + 101)());
+  }
+
+  // The name with a sex mark when known, as in "Kiba ♂".
+  get label(): string {
+    return this.data.name + (this.data.sex === 'm' ? ' ♂' : this.data.sex === 'f' ? ' ♀' : '');
   }
 
   // Weight in grams: grows with volume, so the cube of the size.

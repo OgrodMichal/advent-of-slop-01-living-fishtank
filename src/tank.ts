@@ -19,7 +19,8 @@ export class Tank {
   sizeFactor = 1;
   fish: Fish[] = [];
   hovered: Fish | null = null;
-  star: string | null = null; // the id of the fish whose name is always shown
+  star: string | null = null; // the id of the fish with the gold name tag
+  residents = new Set<string>(); // ids of the fish whose name tags are always shown
   onFishClick: (f: Fish) => void = () => {};
   onEat: (f: Fish) => void = () => {};
   onDeflate: (f: Fish, done: boolean) => void = () => {};
@@ -642,10 +643,15 @@ export class Tank {
   }
 
   private label(): void {
-    // The star of the tank always wears her name tag; any other fish shows its name while hovered.
-    for (const f of this.fish) if (f.data.id === this.star && f !== this.hovered) this.tag(f, `★ ${f.data.name}`, true);
+    // The named residents always wear their name tags, Lola's gold; any other fish shows its name while hovered.
+    for (const f of this.fish) {
+      if (f !== this.hovered && this.residents.has(f.data.id)) {
+        const star = f.data.id === this.star;
+        this.tag(f, `${star ? '★ ' : ''}${f.label}`, star);
+      }
+    }
     const f = this.hovered;
-    if (f !== null) this.tag(f, `${f.data.id === this.star ? '★ ' : ''}${f.data.name} · ${f.breed.name}-fish`, f.data.id === this.star);
+    if (f !== null) this.tag(f, `${f.data.id === this.star ? '★ ' : ''}${f.label} · ${f.breed.name}-fish`, f.data.id === this.star);
   }
 
   private tag(f: Fish, text: string, gold: boolean): void {
