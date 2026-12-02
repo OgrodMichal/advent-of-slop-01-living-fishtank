@@ -22,6 +22,9 @@ export interface Bounds {
   bottom: number;
 }
 
+export const DEFLATE_TIME = 2.6; // seconds
+export const DEFLATE_GRAMS = 5000;
+
 export const collars = ['#c62a3a', '#2f6fd6', '#2e9a52', '#e8a21c', '#8a3fc2', '#e0558f', '#1f9fa8'];
 
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
@@ -49,7 +52,10 @@ export class Fish {
   happy = 0;
   barking = 0;
   chasing = false;
-  chaseTime = 0; // seconds spent going after treats without eating
+  chaseTime = 0;
+  deflate = 0; // seconds of deflating left
+  private deflateFrom = 1;
+  private deflated = false; // seconds spent going after treats without eating
   private swim = Math.random() * 10; // phase of the body wave
   private paddle = Math.random() * 10;
   private wag = Math.random() * 10;
@@ -66,10 +72,28 @@ export class Fish {
     this.W = sw * k * this.breed.stretch;
   }
 
-  // Each bone eaten makes the fish 5% bigger. On screen it stops growing at 3 times its size, so it still fits
-  // in the tank; its weight keeps going up.
+  // Each bone eaten makes the fish 5% bigger. While it deflates, it shrinks from where it was back to 1.
   get growth(): number {
-    return Math.pow(1.05, this.data.bones ?? 0);
+    const full = Math.pow(1.05, this.data.bones ?? 0);
+    if (this.deflate <= 0) return full;
+    const k = this.deflate / DEFLATE_TIME; // 1 at the start, 0 at the end
+    const eased = k * k * (3 - 2 * k);
+    const wobble = 1 + Math.sin(this.deflate * 40) * 0.04 * k;
+    return (1 + (this.deflateFrom - 1) * eased) * wobble;
+  }
+
+  // Past the limit, the fish lets the air out like a balloon.
+  startDeflate(): void {
+    this.deflateFrom = Math.pow(1.05, this.data.bones ?? 0);
+    this.deflate = DEFLATE_TIME;
+    this.barking = 0;
+  }
+
+  // True once, when a deflation has just finished.
+  takeDeflated(): boolean {
+    const done = this.deflated;
+    this.deflated = false;
+    return done;
   }
 
   // Weight before any treats: the breed's, give or take 15%, fixed for each fish.
@@ -84,11 +108,10 @@ export class Fish {
 
   // How big the fish is drawn, before fitting to the screen. It follows from the weight alone, so a heavier fish
   // is always a bigger fish: its area on screen goes with weight to the power 2/3, as for a real body. Depth only adds haze, not size.
-  // Growth on screen stops at 3 times, so the fish still fits in the tank.
   get bodyScale(): number {
     // Divided by the drawing's footprint, so a long dachshund or a tall drawing doesn't look heavier than it is.
     const footprint = Math.sqrt((this.W * this.H) / (150 * 80));
-    return (0.9 * Math.cbrt(this.baseGrams / 180) * Math.min(3, this.growth)) / footprint;
+    return (0.9 * Math.cbrt(this.baseGrams / 180) * this.growth) / footprint;
   }
 
   // The tip of the nose, in tank coordinates.
@@ -110,6 +133,10 @@ export class Fish {
 
   update(dt: number, b: Bounds, food: { x: number; y: number } | null): void {
     const s = this.scale;
+    if (this.deflate > 0) {
+      this.balloon(dt, b);
+      return;
+    }
     const wasChasing = this.chasing;
     this.chasing = food !== null;
     if (food !== null) {
@@ -149,6 +176,33 @@ export class Fish {
       this.flip += (want - this.flip) * Math.min(1, dt * 5);
     }
     this.advance(dt);
+  }
+
+  // Zooming about with the air rushing out: a new random direction every moment, fast, bouncing off the walls.
+  private balloon(dt: number, b: Bounds): void {
+    const s = this.scale;
+    this.chasing = false;
+    this.deflate -= dt;
+    const angle = Math.atan2(this.vy, this.vx) + (Math.random() - 0.5) * 9 * dt * 4;
+    const speed = 380 * Math.max(0.5, s) * (0.4 + 0.6 * (this.deflate / DEFLATE_TIME));
+    this.vx += (Math.cos(angle) * speed - this.vx) * Math.min(1, dt * 8);
+    this.vy += (Math.sin(angle) * speed - this.vy) * Math.min(1, dt * 8);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    const hw = this.W * s * 0.5, hh = this.H * s * 0.5;
+    if (this.x < b.left + hw || this.x > b.right - hw) this.vx *= -1;
+    if (this.y < b.top + hh || this.y > b.bottom - hh) this.vy *= -1;
+    this.x = clamp(this.x, b.left + hw, b.right - hw);
+    this.y = clamp(this.y, b.top + hh, b.bottom - hh);
+    this.flip += (Math.sign(this.vx || 1) - this.flip) * Math.min(1, dt * 10);
+    this.advance(dt * 2.5);
+    if (this.deflate <= 0) {
+      this.deflate = 0;
+      this.data.bones = 0;
+      this.deflated = true;
+      this.happy = 2;
+      this.pickSpot(b, true);
+    }
   }
 
   // Moves the animation along without moving the fish, for the preview.

@@ -1,6 +1,6 @@
 // The aquarium: water, light, sand, plants, bubbles, treats, and the dog-fish living in it.
 import { rng } from './body';
-import type { Bounds, Fish } from './dogfish';
+import { DEFLATE_GRAMS, type Bounds, type Fish } from './dogfish';
 import { canvas2d } from './sprite';
 
 interface Bubble { x: number; y: number; r: number; vy: number; ph: number }
@@ -22,6 +22,7 @@ export class Tank {
   star: string | null = null; // the id of the fish whose name is always shown
   onFishClick: (f: Fish) => void = () => {};
   onEat: (f: Fish) => void = () => {};
+  onDeflate: (f: Fish, done: boolean) => void = () => {};
   private dpr = 1;
   private backdrop: HTMLCanvasElement | null = null;
   private caustic: HTMLCanvasElement;
@@ -175,8 +176,19 @@ export class Tank {
           best = tr;
         }
       }
-      f.update(dt, b, best);
-      if (best !== null) {
+      // Never bigger than fits on screen, however much it has eaten.
+      const fit = Math.min(1, ((b.bottom - b.top) * 0.42) / (f.H * f.scale), (this.w * 0.6) / (f.W * f.scale));
+      f.scale *= fit;
+      f.update(dt, b, f.deflate > 0 ? null : best);
+      if (f.deflate > 0) {
+        // The air rushing out of the tail.
+        const tail = f.x - Math.sign(f.flip || 1) * f.W * f.scale * 0.5;
+        for (let i = 0; i < 2; i++) {
+          this.bubbles.push({ x: tail + (Math.random() - 0.5) * 8, y: f.y + (Math.random() - 0.5) * f.H * f.scale * 0.3, r: 1.5 + Math.random() * 4, vy: 20 + Math.random() * 40, ph: Math.random() * 6 });
+        }
+      }
+      if (f.takeDeflated()) this.onDeflate(f, true);
+      if (best !== null && f.deflate <= 0) {
         const [nx, ny] = f.nose;
         const close = Math.hypot(best.x - nx, best.y - ny) < 30 * f.scale + 10 || f.hit(best.x, best.y);
         // A fish that has been circling a treat for a while gets it anyway.
@@ -188,6 +200,11 @@ export class Tank {
           f.data.bones = (f.data.bones ?? 0) + 1;
           this.particles.push({ kind: 'text', x: nx, y: ny - 24 * f.scale, vx: 0, vy: -35, life: 0, max: 1.3, text: 'Nom! +5%', size: 13 + 8 * Math.min(1.2, f.scale) });
           this.onEat(f);
+          if (f.grams > DEFLATE_GRAMS) {
+            f.startDeflate();
+            this.particles.push({ kind: 'text', x: f.x, y: f.y - f.H * f.scale * 0.6, vx: 0, vy: -30, life: 0, max: 2, text: 'Pfffffft!', size: 22 + 10 * Math.min(1.5, f.scale) });
+            this.onDeflate(f, false);
+          }
           for (let i = 0; i < 4; i++) {
             this.particles.push({ kind: 'heart', x: nx, y: ny, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 40, life: 0, max: 1.6 + Math.random() * 0.6, text: '', size: (8 + Math.random() * 6) * (0.6 + f.scale * 0.5) });
           }

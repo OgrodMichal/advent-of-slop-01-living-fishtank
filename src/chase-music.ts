@@ -37,11 +37,13 @@ const freq = (name: string): number => {
 };
 
 const PREF = 'dogfish-music';
+const VOLUME = 0.14; // background level: the tune should sit under the scene, not over it
 
 export class ChaseMusic {
   muted: boolean;
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private sfx: GainNode | null = null; // sound effects, heard even when no tune is playing
   private noise: AudioBuffer | null = null;
   private playing = false;
   private step = 0;
@@ -70,6 +72,9 @@ export class ChaseMusic {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0;
       this.master.connect(comp);
+      this.sfx = this.ctx.createGain();
+      this.sfx.gain.value = VOLUME * 1.6;
+      this.sfx.connect(comp);
       const len = Math.floor(this.ctx.sampleRate * 0.2);
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noise.getChannelData(0);
@@ -98,7 +103,7 @@ export class ChaseMusic {
     master.gain.setValueAtTime(master.gain.value, now);
     if (want) {
       clearTimeout(this.stopTimer);
-      master.gain.linearRampToValueAtTime(0.55, now + 0.12);
+      master.gain.linearRampToValueAtTime(VOLUME, now + 0.12);
       if (this.timer === 0) {
         this.step = 0;
         this.nextTime = now + 0.05;
@@ -111,6 +116,48 @@ export class ChaseMusic {
         this.timer = 0;
       }, 800);
     }
+  }
+
+  // A balloon letting its air out: a squealing whistle sliding down, over a hiss of rushing air.
+  deflate(seconds: number): void {
+    const ctx = this.ctx, out = this.sfx;
+    if (ctx === null || out === null || this.muted || this.noise === null) return;
+    const t = ctx.currentTime, end = t + seconds;
+    const o = ctx.createOscillator();
+    const og = ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(900, t);
+    for (let i = 1; i <= 12; i++) {
+      // Wobbly, like the neck of a balloon flapping.
+      const at = t + (seconds * i) / 12;
+      o.frequency.linearRampToValueAtTime((900 - 700 * (i / 12)) * (1 + (i % 2 === 0 ? 0.12 : -0.12)), at);
+    }
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 3;
+    bp.frequency.value = 1400;
+    og.gain.setValueAtTime(0, t);
+    og.gain.linearRampToValueAtTime(0.12, t + 0.05);
+    og.gain.setValueAtTime(0.12, end - 0.4);
+    og.gain.linearRampToValueAtTime(0, end);
+    o.connect(bp).connect(og).connect(out);
+    o.start(t);
+    o.stop(end + 0.05);
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = this.noise;
+    hiss.loop = true;
+    const hf = ctx.createBiquadFilter();
+    hf.type = 'bandpass';
+    hf.Q.value = 0.8;
+    hf.frequency.setValueAtTime(3000, t);
+    hf.frequency.exponentialRampToValueAtTime(600, end);
+    const hg = ctx.createGain();
+    hg.gain.setValueAtTime(0, t);
+    hg.gain.linearRampToValueAtTime(0.35, t + 0.04);
+    hg.gain.exponentialRampToValueAtTime(0.01, end);
+    hiss.connect(hf).connect(hg).connect(out);
+    hiss.start(t);
+    hiss.stop(end + 0.05);
   }
 
   private schedule(): void {

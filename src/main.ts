@@ -1,7 +1,7 @@
 import './style.css';
 import { paintBody } from './body';
 import { breedById, breeds, names } from './breeds';
-import { collars, Fish, type FishData } from './dogfish';
+import { collars, DEFLATE_TIME, Fish, type FishData } from './dogfish';
 import { createDrawer } from './drawer';
 import { analyse, loadSprite, type Sprite } from './sprite';
 import { loadFish, MAX_FISH, saveFish } from './store';
@@ -20,7 +20,7 @@ app.innerHTML = `
   <aside class="board" aria-label="Weight leaderboard">
     <button type="button" class="board-toggle" aria-expanded="true">Weigh-in</button>
     <ol class="board-list"></ol>
-    <p class="board-note">Each bone eaten: +5% bigger.</p>
+    <p class="board-note">Each bone eaten: +5% bigger. Over 5 kg: pfffft.</p>
   </aside>
   <div class="bar">
     <button type="button" class="primary draw">Draw a dog-fish</button>
@@ -106,6 +106,20 @@ const updateCount = (): void => {
 };
 
 tank.onEat = () => {
+  persist();
+  renderBoard();
+};
+
+// Past 5 kg a fish deflates back to its starting weight. The weigh-in follows it down.
+let boardTimer = 0;
+tank.onDeflate = (_f, done) => {
+  if (!done) {
+    music.deflate(DEFLATE_TIME);
+    clearInterval(boardTimer);
+    boardTimer = window.setInterval(renderBoard, 200);
+    return;
+  }
+  if (!tank.fish.some((f) => f.deflate > 0)) clearInterval(boardTimer);
   persist();
   renderBoard();
 };
