@@ -26,6 +26,7 @@ export interface Bounds {
 
 export const DEFLATE_TIME = 2.6; // seconds
 export const DEFLATE_GRAMS = 5000;
+export const STAR_DEFLATE_GRAMS = 12000; // the star of the tank is allowed to get much bigger
 
 export const collars = ['#c62a3a', '#2f6fd6', '#2e9a52', '#e8a21c', '#8a3fc2', '#e0558f', '#1f9fa8'];
 

@@ -20,7 +20,7 @@ app.innerHTML = `
   <aside class="board" aria-label="Weight leaderboard">
     <button type="button" class="board-toggle" aria-expanded="true">Weigh-in</button>
     <ol class="board-list"></ol>
-    <p class="board-note">Each bone eaten: +5% bigger. Over 5 kg: pfffft.</p>
+    <p class="board-note">Each bone eaten: +5% bigger. Over 5 kg (Lola: 12 kg): pfffft.</p>
   </aside>
   <div class="bar">
     <button type="button" class="primary draw">Draw a dog-fish</button>
