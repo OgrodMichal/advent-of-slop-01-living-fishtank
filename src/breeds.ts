@@ -247,6 +247,25 @@ export const breeds: Breed[] = [
     tongue: true,
     coat: { base: '#242120', belly: '#2f2b29', back: '#171514', fin: 'rgba(40, 38, 37, 0.8)' },
   },
+  {
+    id: 'westie',
+    name: 'West Highland Terrier',
+    blurb: 'Small, white and scruffy. Convinced it is the biggest fish in the tank.',
+    stretch: 1,
+    ear: 'pointy',
+    earSize: 0.95,
+    earColor: '#f1ebdd',
+    earInner: '#e9b9ae',
+    tail: 'whip',
+    tailColor: '#f3eee2',
+    grams: 130,
+    leg: 0.18,
+    legColor: '#efe8d9',
+    pawColor: '#e3d3b8',
+    eye: '#1c120b',
+    tongue: false,
+    coat: { base: '#f4efe4', belly: '#fffdf8', curly: true, fin: 'rgba(240, 234, 220, 0.75)' },
+  },
 ];
 
 export const breedById = (id: string): Breed => breeds.find((b) => b.id === id) ?? breeds[0]!;

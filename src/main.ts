@@ -135,6 +135,7 @@ const residents: FishData[] = [
   { id: 'resident-bobi', name: 'Bobi', breed: 'jackrussell', z: 0.93, seed: 2404, collar: '#2e9a52' },
   { id: 'resident-tobi', name: 'Tobi', breed: 'cocker', z: 0.5, seed: 2505, collar: '#1f9fa8' },
   { id: 'resident-carbon', name: 'Carbon', breed: 'labjack', z: 0.7, seed: 2606, collar: '#e8a21c' },
+  { id: 'resident-kokos', name: 'Kokos', breed: 'westie', sex: 'm', z: 0.8, seed: 2707, collar: '#2a2a2e' },
 ].map((d) => ({ img: null, eyes: true, size: 1, ...d }) as FishData);
 const residentIds = new Set(residents.map((d) => d.id));
 tank.residents = residentIds;
